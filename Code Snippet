@@ -1,0 +1,34 @@
+(function() {
+  const comments = [...document.querySelectorAll("#content-text")];
+  const questions = comments.map(comment => comment.innerText)
+                            .filter(text => /\?/.test(text));
+  
+  // Join all questions into a single string separated by new lines for clipboard
+  const questionsText = questions.join('\n\n'); // Double newline for better separation
+
+  // Use the Clipboard API to copy the text
+  navigator.clipboard.writeText(questionsText)
+    .then(() => {
+      console.log('Questions copied to clipboard successfully!');
+    })
+    .catch(err => {
+      console.error('Failed to copy questions to clipboard: ', err);
+    });
+
+  // Output highlighted questions to the console
+  questions.forEach(question => {
+    const parts = question.split(/(\s*\?\s*)/);
+    const highlighted = parts.map((part, index) => {
+      if (part.includes('?')) {
+        return `%c${part}%c`;
+      }
+      return part;
+    }).join('');
+    
+    const styles = parts.flatMap(part => 
+      part.includes('?') ? ['color:#ff7de9; font-weight: bold;', 'color: inherit;'] : []
+    );
+    
+    console.log(highlighted, ...styles);
+  });
+})();
